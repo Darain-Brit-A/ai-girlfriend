@@ -1,2 +1,57 @@
 <!doctype html>
-<title>AI Girlfriend</title>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Girlfriend</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1 id="her-name">Nila</h1>
+    <nav aria-label="Views">
+      <a href="#talk" data-view="talk">Talk</a>
+      <a href="#overview" data-view="dashboard">Dashboard</a>
+    </nav>
+  </header>
+
+  <main id="talk">
+    <div id="log" aria-live="polite">
+      <button id="older" type="button" hidden>Show earlier messages</button>
+      <p id="empty" hidden>Say vanakkam. Type below, or hold the mic button (or the Space key) and speak.</p>
+      <ol id="messages"></ol>
+    </div>
+    <p id="notice" role="alert" hidden><span></span> <button type="button">Dismiss</button></p>
+    <form id="dock">
+      <div class="ring-box">
+        <div id="ring" data-state="idle" aria-hidden="true"></div>
+        <span id="ring-label">Ready</span>
+      </div>
+      <textarea id="text" rows="2" maxlength="4000" aria-label="Message" placeholder="Type a message"></textarea>
+      <div class="actions">
+        <button id="send" type="submit" class="primary">Send</button>
+        <button id="stop" type="button" hidden>Stop</button>
+        <button id="mic" type="button" aria-pressed="false">Hold to talk</button>
+        <label>I speak
+          <select id="mic-language">
+            <option value="ta">Tamil / Tanglish</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+      </div>
+    </form>
+  </main>
+
+  <main id="dashboard" hidden>
+    <nav class="tabs" aria-label="Dashboard">
+      <a href="#overview">Overview</a>
+      <a href="#memory">Memory</a>
+      <a href="#persona">Persona</a>
+      <a href="#settings">Settings</a>
+    </nav>
+    <section id="panel" aria-live="polite"></section>
+  </main>
+</body>
+</html>
