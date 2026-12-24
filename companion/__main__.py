@@ -50,6 +50,23 @@ def prepare(model: str):
                 setup_models.download(name)
 
 
+def warm_up(settings, stt, tts):
+    """Run each model once so the first turn is not late; the first transcription took minutes here."""
+    missing = setup_models.missing()
+    language = settings["mic_language"]
+    if "tts" not in missing:
+        sample = tts.synthesize("வணக்கம், எப்படி இருக்க?", 1.0)
+        if f"stt-{language}" not in missing:
+            stt.transcribe(sample, language)  # loading alone is not enough, it has to decode once
+    try:
+        # an empty chat only loads the model; num_ctx must match llm.py or Ollama reloads it
+        httpx.post(f"{OLLAMA_URL}/api/chat", timeout=600, trust_env=False,
+                   json={"model": settings["model"], "messages": [], "keep_alive": "30m", "options": {"num_ctx": 8192}})
+    except httpx.HTTPError:
+        pass
+    print("Ready to talk.")
+
+
 def open_when_ready():
     for _ in range(100):
         with socket.socket() as s:
@@ -107,9 +124,7 @@ def main():
     from .speech import STT, TTS
 
     stt, tts = STT(), TTS()
-    # load the voice now so her first reply is not late
-    if "tts" not in setup_models.missing():
-        threading.Thread(target=tts.synthesize, args=("வணக்கம்", 1.0), daemon=True).start()
+    threading.Thread(target=warm_up, args=(db.get("settings"), stt, tts), daemon=True).start()
     app = create_app(db, Ollama(), stt, tts)
     threading.Thread(target=open_when_ready, daemon=True).start()
     print(f"Open {URL}  (press Ctrl+C to stop)")

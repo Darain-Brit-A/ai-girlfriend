@@ -21,7 +21,9 @@ Windows 11, [Ollama](https://ollama.com), [uv](https://docs.astral.sh/uv/), abou
 .\start.cmd
 ```
 
-The first run installs Python packages, then asks before downloading the chat model (`gemma4:e4b-it-qat`) and the voice models. It opens http://127.0.0.1:8765.
+The first run installs Python packages, then asks before downloading the chat model (`gemma4:e4b-it-qat`) and the voice models. It opens http://127.0.0.1:8765. Models warm up in the background and the window prints `Ready to talk.`; this can take a few minutes, and a voice message sent before then waits for it.
+
+A voice message takes about 5 seconds to transcribe on the CPU.
 
 ## Your data
 
