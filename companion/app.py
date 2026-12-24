@@ -22,7 +22,7 @@ from .prompt import build_messages
 from .sentences import SentenceSplitter
 from .speech import SpeechError
 
-CSP = "default-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'"
+CSP = "default-src 'self'; img-src 'self' data:; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'"
 MAX_AUDIO = 10 * 1024 * 1024
 Category = Literal["about", "likes", "dislikes", "people", "plans", "other"]
 

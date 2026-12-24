@@ -59,7 +59,25 @@ def open_when_ready():
         time.sleep(0.2)
 
 
+def full_speed():
+    """Windows throttles background processes (EcoQoS), which made speech about 40x slower here."""
+    if os.name != "nt":
+        return
+    import ctypes
+    from ctypes import wintypes
+
+    class PowerThrottling(ctypes.Structure):
+        _fields_ = [("version", wintypes.ULONG), ("control_mask", wintypes.ULONG), ("state_mask", wintypes.ULONG)]
+
+    kernel32 = ctypes.windll.kernel32
+    kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel32.SetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    state = PowerThrottling(1, 1, 0)  # control execution speed: throttling off
+    kernel32.SetProcessInformation(kernel32.GetCurrentProcess(), 4, ctypes.byref(state), ctypes.sizeof(state))
+
+
 def main():
+    full_speed()
     with socket.socket() as s:
         busy = s.connect_ex((HOST, PORT)) == 0
     if busy:
@@ -88,7 +106,11 @@ def main():
     from .llm import Ollama
     from .speech import STT, TTS
 
-    app = create_app(db, Ollama(), STT(), TTS())
+    stt, tts = STT(), TTS()
+    # load the voice now so her first reply is not late
+    if "tts" not in setup_models.missing():
+        threading.Thread(target=tts.synthesize, args=("வணக்கம்", 1.0), daemon=True).start()
+    app = create_app(db, Ollama(), stt, tts)
     threading.Thread(target=open_when_ready, daemon=True).start()
     print(f"Open {URL}  (press Ctrl+C to stop)")
     uvicorn.run(app, host=HOST, port=PORT, log_level="warning")
