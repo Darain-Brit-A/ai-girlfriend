@@ -77,7 +77,7 @@ class STT(_Lazy):
             raise SpeechError(422, "invalid", "Recordings can be at most 60 seconds.")
         with self.lock:
             model = self._load(f"stt-{language}")
-            segments, _ = model.transcribe(samples, language=language, vad_filter=True,
+            segments, _ = model.transcribe(samples, language=language, vad_filter=True, beam_size=1,
                                            condition_on_previous_text=False, without_timestamps=True)
             text = " ".join(s.text.strip() for s in segments).strip()
         return {"text": text, "duration_s": round(duration, 1), "took_ms": int((time.perf_counter() - started) * 1000)}

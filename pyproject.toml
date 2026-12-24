@@ -3,7 +3,7 @@ name = "ai-girlfriend"
 version = "0.1.0"
 description = "Local Tamil + English AI companion"
 requires-python = ">=3.12,<3.13"
-dependencies = ["fastapi", "uvicorn", "httpx", "faster-whisper", "onnxruntime", "numpy", "huggingface-hub"]
+dependencies = ["fastapi", "uvicorn", "httpx", "faster-whisper", "av<17", "onnxruntime", "numpy", "huggingface-hub"]
 
 [dependency-groups]
 dev = ["pytest"]
