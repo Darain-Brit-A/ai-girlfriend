@@ -1,0 +1,23 @@
+# private data: chats, memory, recordings
+data/
+*.db
+*.db-*
+*.wav
+*.mp3
+*.webm
+
+# models and secrets
+models/
+.env
+.env.*
+!.env.example
+
+# tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+dist/
+*.log
+.claude/
