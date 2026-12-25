@@ -55,9 +55,12 @@ def warm_up(settings, stt, tts):
     missing = setup_models.missing()
     language = settings["mic_language"]
     if "tts" not in missing:
-        sample = tts.synthesize("வணக்கம், எப்படி இருக்க?", 1.0)
-        if f"stt-{language}" not in missing:
-            stt.transcribe(sample, language)  # loading alone is not enough, it has to decode once
+        try:
+            sample = tts.synthesize("வணக்கம், எப்படி இருக்க?", 1.0)
+            if f"stt-{language}" not in missing:
+                stt.transcribe(sample, language)  # loading alone is not enough, it has to decode once
+        except Exception as exc:  # voice is optional; the chat model must still load
+            print(f"Voice warm-up failed: {exc}")
     try:
         # an empty chat only loads the model; num_ctx must match llm.py or Ollama reloads it
         httpx.post(f"{OLLAMA_URL}/api/chat", timeout=600, trust_env=False,
@@ -114,9 +117,6 @@ def main():
 
     db = DB(DB_PATH)
     prepare(db.get("settings")["model"])
-    # from here on the app only talks to the local Ollama
-    os.environ["HF_HUB_OFFLINE"] = "1"
-
     import uvicorn
 
     from .app import create_app

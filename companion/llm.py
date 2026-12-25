@@ -54,8 +54,10 @@ class Ollama:
                 response = await client.post("/api/chat", json=body)
                 response.raise_for_status()
                 return json.loads(response.json()["message"]["content"])
-        except (httpx.HTTPError, ValueError, KeyError):
+        except httpx.HTTPError:
             raise DOWN from None
+        except (ValueError, KeyError, TypeError):
+            raise LLMError("bad_reply", "The model's answer could not be read.") from None
 
     async def models(self) -> list[dict]:
         try:

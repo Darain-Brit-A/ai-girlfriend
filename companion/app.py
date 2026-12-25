@@ -11,7 +11,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException
 
 from . import memory
@@ -27,7 +27,11 @@ MAX_AUDIO = 10 * 1024 * 1024
 Category = Literal["about", "likes", "dislikes", "people", "plans", "other"]
 
 
-class ChatIn(BaseModel):
+class Trimmed(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+
+class ChatIn(Trimmed):
     text: str = Field(min_length=1, max_length=4000)
     source: Literal["text", "voice"] = "text"
 
@@ -40,13 +44,13 @@ class Confirm(BaseModel):
     confirm: Literal["DELETE"]
 
 
-class FactIn(BaseModel):
+class FactIn(Trimmed):
     text: str = Field(min_length=1, max_length=300)
     category: Category = "other"
     pinned: bool = False
 
 
-class FactPatch(BaseModel):
+class FactPatch(Trimmed):
     text: str | None = Field(None, min_length=1, max_length=300)
     category: Category | None = None
     pinned: bool | None = None
@@ -152,7 +156,7 @@ def create_app(db: DB, llm, stt, tts) -> FastAPI:
         try:
             await stop_memory()
             settings = db.get("settings")
-            user = db.add_message("user", body.text.strip() or body.text, body.source)
+            user = db.add_message("user", body.text, body.source)
             history, _ = db.messages(limit=30)
             prompt = build_messages(db.get("persona"), db.facts(), history, settings, datetime.now())
         except BaseException:

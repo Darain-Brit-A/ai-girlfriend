@@ -36,8 +36,10 @@ async def extract_pending(db, llm):
                 [{"role": "system", "content": INSTRUCTION}, {"role": "user", "content": message["content"]}],
                 SCHEMA,
             )
-        except LLMError:
-            return
+        except LLMError as exc:
+            if exc.code != "bad_reply":
+                return
+            result = {}  # unreadable answer: skip this message, do not retry it forever
         score, label = result.get("mood_score"), result.get("mood_label")
         if isinstance(score, int) and 1 <= score <= 5 and label in MOODS:
             db.run("UPDATE messages SET mood_score=?, mood_label=? WHERE id=?", (score, label, message["id"]))
