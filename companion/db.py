@@ -68,20 +68,18 @@ class DB:
         )
         return self.message(cur.lastrowid)
 
+    def _messages(self, where, args):
+        out = self.rows(f"SELECT id,role,content,source,interrupted,created_at FROM messages {where}", args)
+        for m in out:
+            m["interrupted"] = bool(m["interrupted"])
+        return out
+
     def message(self, mid):
-        r = self.rows("SELECT id,role,content,source,interrupted,created_at FROM messages WHERE id=?", (mid,))
-        if not r:
-            return None
-        r[0]["interrupted"] = bool(r[0]["interrupted"])
-        return r[0]
+        return next(iter(self._messages("WHERE id=?", (mid,))), None)
 
     def messages(self, before=None, limit=50):
-        ids = self.rows(
-            "SELECT id FROM messages WHERE id < ? ORDER BY id DESC LIMIT ?",
-            (before or 2**62, limit + 1),
-        )
-        page = [self.message(r["id"]) for r in ids[:limit]]
-        return page[::-1], len(ids) > limit
+        found = self._messages("WHERE id < ? ORDER BY id DESC LIMIT ?", (before or 2**62, limit + 1))
+        return found[:limit][::-1], len(found) > limit
 
     # facts
     def facts(self):

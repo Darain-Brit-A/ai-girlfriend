@@ -28,8 +28,6 @@ def speakable(text: str) -> str:
 
 
 class _Lazy:
-    names: tuple = ()
-
     def __init__(self):
         self.lock = threading.Lock()
         self.models = {}
