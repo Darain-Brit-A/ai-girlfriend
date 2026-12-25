@@ -87,7 +87,7 @@ class TTS(_Lazy):
 
     def _create(self, name):
         folder = MODELS / name
-        sys.path.insert(0, str(folder))  # the voice ships its own runtime, pinned to one commit
+        sys.path.append(str(folder))  # the voice's own runtime, pinned; appended so it cannot shadow other modules
         from indic_tiny_tts import TinyTTSOnnx
 
         voice = TinyTTSOnnx(folder, threads=4)

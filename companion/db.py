@@ -49,6 +49,7 @@ class DB:
         self.con = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None)
         self.con.row_factory = sqlite3.Row
         self.con.execute("PRAGMA journal_mode=WAL")
+        self.con.execute("PRAGMA secure_delete=ON")  # deleted chat text is overwritten, not just unlinked
         self.con.executescript(SCHEMA)
 
     def run(self, sql, args=()):
@@ -80,6 +81,12 @@ class DB:
     def messages(self, before=None, limit=50):
         found = self._messages("WHERE id < ? ORDER BY id DESC LIMIT ?", (before or 2**62, limit + 1))
         return found[:limit][::-1], len(found) > limit
+
+    def delete_all_messages(self):
+        with self.lock:
+            self.con.execute("DELETE FROM messages")
+            self.con.execute("VACUUM")  # also drops text left over from earlier deletes
+            self.con.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()  # the log holds copies too
 
     # facts
     def facts(self):

@@ -5,7 +5,13 @@ from .config import MODELS, VOICE_MODELS
 
 
 def missing() -> list[str]:
-    return [name for name in VOICE_MODELS if not (MODELS / name / ".complete").exists()]
+    """Models that are absent, or were downloaded at another commit than the one pinned now."""
+    out = []
+    for name, (_, commit, _) in VOICE_MODELS.items():
+        marker = MODELS / name / ".complete"
+        if not marker.exists() or marker.read_text().strip() != commit:
+            out.append(name)
+    return out
 
 
 def download(name: str) -> None:

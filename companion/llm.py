@@ -63,7 +63,9 @@ class Ollama:
         try:
             async with self._client(5) as client:
                 data = (await client.get("/api/tags")).json()
-            return [{"name": m["name"], "size_bytes": m["size"]} for m in data["models"]]
+            # cloud models would send chat text off this computer, so they are never listed
+            return [{"name": m["name"], "size_bytes": m["size"]} for m in data["models"]
+                    if not m.get("remote_host") and not m["name"].endswith((":cloud", "-cloud"))]
         except (httpx.HTTPError, ValueError, KeyError):
             raise DOWN from None
 

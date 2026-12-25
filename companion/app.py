@@ -56,7 +56,7 @@ class FactPatch(Trimmed):
     pinned: bool | None = None
 
 
-class Persona(BaseModel):
+class Persona(Trimmed):
     name: str = Field(min_length=1, max_length=40)
     age: int = Field(ge=18, le=99)
     personality: str = Field(max_length=800)
@@ -145,8 +145,10 @@ def create_app(db: DB, llm, stt, tts) -> FastAPI:
 
     @app.delete("/api/messages", status_code=204)
     async def delete_all(_: Confirm):
+        if state["busy"]:  # the reply being written would be saved after the delete
+            return error(409, "busy", "She is still replying. Press Stop, then delete.")
         await stop_memory()
-        db.run("DELETE FROM messages")
+        db.delete_all_messages()
 
     @app.post("/api/chat")
     async def chat(body: ChatIn):
@@ -252,7 +254,9 @@ def create_app(db: DB, llm, stt, tts) -> FastAPI:
         return db.get("settings")
 
     @app.patch("/api/settings")
-    def patch_settings(body: SettingsPatch):
+    async def patch_settings(body: SettingsPatch):
+        if body.model and body.model not in {m["name"] for m in await llm.models()}:
+            return error(422, "invalid", "Pick a model that runs on this computer.")
         return db.put("settings", {**db.get("settings"), **body.model_dump(exclude_none=True)})
 
     @app.get("/api/stats")
