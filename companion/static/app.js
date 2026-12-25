@@ -3,7 +3,7 @@ import * as voice from './voice.js'
 import { showPanel } from './dashboard.js'
 
 const $ = (id) => document.getElementById(id)
-const log = $('log'), list = $('messages'), box = $('text'), notice = $('notice'), mic = $('mic')
+const log = $('log'), list = $('messages'), box = $('text'), notice = $('notice'), mic = $('mic'), micText = $('mic-text')
 let settings = { speak_replies: true, mic_language: 'ta' }
 let oldest = null
 let replying = null // AbortController while she answers
@@ -131,7 +131,7 @@ async function begin() {
   stop()
   pressedAt = performance.now()
   mic.setAttribute('aria-pressed', 'true')
-  mic.textContent = 'Release to send'
+  micText.textContent = 'Release to send'
   try {
     await voice.startRecording()
   } catch (error) {
@@ -143,7 +143,7 @@ async function begin() {
 function reset() {
   held = latched = false
   mic.setAttribute('aria-pressed', 'false')
-  mic.textContent = 'Hold to talk'
+  micText.textContent = 'Hold to talk'
 }
 
 async function finish() {
@@ -164,7 +164,7 @@ function release() {
   if (!held || latched) return
   if (performance.now() - pressedAt < 300) {
     latched = true
-    mic.textContent = 'Tap to send'
+    micText.textContent = 'Tap to send'
   } else finish()
 }
 
@@ -175,7 +175,7 @@ mic.onpointerdown = (event) => {
   begin()
 }
 mic.onpointerup = mic.onpointercancel = release
-mic.onclick = (event) => { if (event.detail === 0) held ? finish() : begin().then(() => { if (held) { latched = true; mic.textContent = 'Press to send' } }) }
+mic.onclick = (event) => { if (event.detail === 0) held ? finish() : begin().then(() => { if (held) { latched = true; micText.textContent = 'Press to send' } }) }
 document.addEventListener('record-limit', finish)
 
 const typing = () => document.activeElement?.closest('input, textarea, select, button, a, summary')
@@ -224,7 +224,7 @@ async function checkHealth() {
   else if (!health.ollama.model_installed) complain(new Error(`The chat model is missing. Run: ollama pull ${health.ollama.model}`))
   const missing = health.stt.state === 'missing'
   mic.disabled = missing
-  if (missing) mic.textContent = 'Voice not downloaded'
+  if (missing) micText.textContent = 'Voice not downloaded'
 }
 
 await route()

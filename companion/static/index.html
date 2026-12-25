@@ -20,26 +20,35 @@
   <main id="talk">
     <div id="log" aria-live="polite">
       <button id="older" type="button" hidden>Show earlier messages</button>
-      <p id="empty" hidden>Say vanakkam. Type below, or hold the mic button (or the Space key) and speak.</p>
+      <div id="empty" hidden>
+        <svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="30"/><circle cx="80" cy="80" r="52"/><circle cx="80" cy="80" r="76"/></svg>
+        <p lang="ta">வணக்கம்</p>
+        <p>Say vanakkam. Type below, or hold the mic button (or the Space key) and speak.</p>
+      </div>
       <ol id="messages"></ol>
     </div>
     <p id="notice" role="alert" hidden><span></span> <button type="button">Dismiss</button></p>
     <form id="dock">
-      <div class="ring-box">
-        <div id="ring" data-state="idle" aria-hidden="true"></div>
-        <span id="ring-label">Ready</span>
-      </div>
-      <textarea id="text" rows="2" maxlength="4000" aria-label="Message" placeholder="Type a message"></textarea>
-      <div class="actions">
-        <button id="send" type="submit" class="primary">Send</button>
-        <button id="stop" type="button" hidden>Stop</button>
-        <button id="mic" type="button" aria-pressed="false">Hold to talk</button>
-        <label>I speak
-          <select id="mic-language">
-            <option value="ta">Tamil / Tanglish</option>
-            <option value="en">English</option>
-          </select>
-        </label>
+      <button id="mic" type="button" aria-pressed="false">
+        <span class="orb">
+          <span id="ring" data-state="idle" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </span>
+        <span id="mic-text">Hold to talk</span>
+      </button>
+      <div class="composer">
+        <textarea id="text" rows="2" maxlength="4000" aria-label="Message" placeholder="Type a message"></textarea>
+        <div class="actions">
+          <span id="ring-label">Ready</span>
+          <label><span>I speak</span>
+            <select id="mic-language">
+              <option value="ta">Tamil / Tanglish</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <button id="send" type="submit" class="primary">Send</button>
+          <button id="stop" type="button" hidden>Stop</button>
+        </div>
       </div>
     </form>
   </main>

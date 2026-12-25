@@ -39,6 +39,8 @@ function select(values, value, names = values) {
   return node
 }
 
+const card = (...children) => el('section', { className: 'card' }, ...children)
+
 // ---- charts: one series each, hover for the value, table below for the same data
 function svg(tag, attrs = {}, ...children) {
   const node = document.createElementNS('http://www.w3.org/2000/svg', tag)
@@ -47,11 +49,13 @@ function svg(tag, attrs = {}, ...children) {
   return node
 }
 
-const W = 640, H = 160, BASE = 136, TOP = 16
+const H = 180, BASE = 154, TOP = 22
 
 function chart(title, rows, { line, max } = {}) {
+  // drawn at the real width, so labels stay the same size on every screen
+  const W = Math.min(920, Math.max(260, panel.clientWidth - 42))
   const heading = el('h2', { textContent: title })
-  if (!rows.some((r) => r.value)) return [heading, el('p', { className: 'hint', textContent: 'Nothing to show yet. Chat for a while and it will fill in.' })]
+  if (!rows.some((r) => r.value)) return card(heading, el('p', { className: 'hint', textContent: 'Nothing to show yet. Chat for a while and it will fill in.' }))
   const top = max ?? Math.max(...rows.map((r) => r.value ?? 0))
   const step = W / rows.length
   const x = (i) => i * step + step / 2
@@ -81,7 +85,7 @@ function chart(title, rows, { line, max } = {}) {
   })
   root.append(svg('text', { x: 0, y: H - 4 }, rows[0].name), svg('text', { x: W, y: H - 4, 'text-anchor': 'end' }, rows.at(-1).name))
   const table = el('table', {}, ...rows.map((r) => el('tr', {}, el('td', { textContent: r.name }), el('td', { textContent: r.value ?? 'no data' }))))
-  return [heading, root, el('details', {}, el('summary', { textContent: 'Show as a table' }), table)]
+  return card(heading, root, el('details', {}, el('summary', { textContent: 'Show as a table' }), table))
 }
 
 async function overview() {
@@ -104,13 +108,12 @@ async function overview() {
   ].filter(Boolean)
   return [
     el('div', { className: 'figures' }, ...figures.map(([name, value]) => el('div', {}, el('strong', { textContent: value }), el('span', { textContent: name })))),
-    el('div', { className: 'row' }, range),
-    ...chart('Messages per day', stats.daily.map((d) => ({ name: date(d.date), value: d.messages }))),
-    ...chart('Your mood, 1 to 5', stats.daily.map((d) => ({ name: date(d.date), value: d.mood_avg })), { line: true, max: 5 }),
-    el('p', { className: 'hint', textContent: `An estimate by the model from what you write, not a diagnosis. ${stats.moods.map((m) => `${m.label} ${m.count}`).join(', ')}` }),
-    ...chart('When you talk (hour of day, all time)', stats.hours.map((value, hour) => ({ name: `${String(hour).padStart(2, '0')}:00`, value }))),
-    el('h2', { textContent: 'Health' }),
-    ...lines.map((textContent) => el('p', { textContent })),
+    el('div', { className: 'toolbar' }, range),
+    chart('Messages per day', stats.daily.map((d) => ({ name: date(d.date), value: d.messages }))),
+    chart('Your mood, 1 to 5', stats.daily.map((d) => ({ name: date(d.date), value: d.mood_avg })), { line: true, max: 5 }),
+    el('p', { className: 'hint note', textContent: `An estimate by the model from what you write, not a diagnosis. ${stats.moods.map((m) => `${m.label} ${m.count}`).join(', ')}` }),
+    chart('When you talk (hour of day, all time)', stats.hours.map((value, hour) => ({ name: `${String(hour).padStart(2, '0')}:00`, value }))),
+    card(el('h2', { textContent: 'Health' }), el('ul', { className: 'health' }, ...lines.map((textContent) => el('li', { textContent })))),
   ]
 }
 
@@ -149,7 +152,7 @@ async function memory() {
     el('h2', { textContent: 'What she remembers' }),
     el('p', { className: 'hint', textContent: 'Edit a line and press Tab to save. Pinned lines are always remembered first.' }),
     form, status,
-    ...(rows.length ? rows : [el('p', { className: 'hint', textContent: 'Nothing yet. She picks things up as you chat, or add one above.' })]),
+    rows.length ? card(...rows) : el('p', { className: 'hint', textContent: 'Nothing yet. She picks things up as you chat, or add one above.' }),
   ]
 }
 
