@@ -8,12 +8,12 @@ No face, no hearts, no purple glow.
 
 | Token | Light | Dark |
 |---|---|---|
-| `--bg` | `#f5f3ee` | `#121715` |
-| `--panel` | `#ebe8e0` | `#19201d` |
-| `--surface` | `#fdfcf9` | `#202824` |
+| `--bg` | `#f0f4f2` | `#121715` |
+| `--panel` | `#e3ebe7` | `#19201d` |
+| `--surface` | `#fbfdfc` | `#202824` |
 | `--ink` | `#1c2320` | `#e7ece9` |
 | `--muted` | `#54605a` | `#a2aea8` |
-| `--line` | `#d5d1c6` | `#2f3a35` |
+| `--line` | `#d2ddd7` | `#2f3a35` |
 | `--accent` (her, primary action) | `#0e6757` | `#62c8b0` |
 | `--on-accent` | `#ffffff` | `#08211b` |
 | `--warm` (you speaking, mood) | `#a35f00` | `#e8a84a` |
@@ -21,19 +21,19 @@ No face, no hearts, no purple glow.
 
 Type: `"Segoe UI Variable Text", "Segoe UI", "Nirmala UI", sans-serif`. These ship with Windows and cover Tamil, so nothing is downloaded. Sizes 13, 15, 17, 20, 26. Line height 1.65 for messages (Tamil needs the room).
 
-Radius: 8px controls, 16px message bubbles and panels. Spacing steps of 4px.
+Radius: 8 to 12px controls, 16px panels, 20px message bubbles and composer. Spacing steps of 4px.
 
 ## Layout
 
 Top bar: her name, then two tabs, `Talk` and `Dashboard`. State lives in the URL hash.
 
-**Talk** (default). A single centred column, 720px at most. Messages scroll; hers sit left on `--surface`, yours right on `--panel`. A dock at the bottom holds: the voice ring, a text box, Send (or Stop while she replies), the mic button, and the `Tamil | English` mic switch.
+**Talk** (default). A single centred column, 720px at most. Messages scroll; hers sit left on `--surface`, yours right on `--panel`. A dock at the bottom holds the voice ring, which is also the mic button, beside one composer box: text, state name, the `Tamil | English` mic switch and Send (or Stop while she replies). The empty screen shows still rings and a Tamil greeting.
 
 **Dashboard.** Sub-tabs `Overview`, `Memory`, `Persona`, `Settings`, 960px at most. Overview: a row of plain figures, messages per day (bars), mood over time (line with gaps), hours of day, then health in plain words.
 
 ## Voice ring
 
-A 56px circle beside the text box. Idle: thin `--line` outline. Listening: `--warm`, scales with mic level. Thinking: `--muted`, a slow opacity pulse. Speaking: `--accent`, scales with her voice level. With reduced motion it only changes colour. A text label beside it always names the state.
+An 80px mic button with a ring around a filled disc. Idle: thin `--line` outline. Listening: `--warm`, scales with mic level. Thinking: `--muted`, a slow opacity pulse. Speaking: `--accent`, scales with her voice level. With reduced motion it only changes colour. A text label beside it always names the state.
 
 ## States
 
