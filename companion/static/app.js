@@ -24,7 +24,13 @@ function bubble(message) {
 }
 
 function decorate(item, message) {
-  if (message.role !== 'assistant') return
+  if (message.role === 'user') {
+    if (message.source !== 'voice') return
+    const edit = el('button', { type: 'button', textContent: 'Edit and resend' })
+    edit.onclick = () => { box.value = item.text.textContent; box.focus() }
+    item.append(el('small', {}, edit))
+    return
+  }
   const replay = el('button', { type: 'button', textContent: 'Play' })
   replay.onclick = () => { voice.hush(); voice.say(item.text.textContent, complain) }
   item.append(el('small', {}, message.interrupted ? 'Interrupted. ' : '', replay))
@@ -54,6 +60,7 @@ async function send(text, source = 'text') {
   $('empty').hidden = true
   const mine = bubble({ role: 'user', content: text })
   const hers = bubble({ role: 'assistant', content: '' })
+  if (source === 'voice') decorate(mine, { role: 'user', source })
   list.append(mine, hers)
   scrollDown()
   replying = new AbortController()
@@ -119,7 +126,7 @@ let latched = false
 let held = false
 
 async function begin() {
-  if (held) return
+  if (held || mic.disabled) return
   held = true
   stop()
   pressedAt = performance.now()
@@ -168,7 +175,7 @@ mic.onpointerdown = (event) => {
   begin()
 }
 mic.onpointerup = mic.onpointercancel = release
-mic.onclick = (event) => { if (event.detail === 0) held ? finish() : begin().then(() => { latched = true; mic.textContent = 'Press to send' }) }
+mic.onclick = (event) => { if (event.detail === 0) held ? finish() : begin().then(() => { if (held) { latched = true; mic.textContent = 'Press to send' } }) }
 document.addEventListener('record-limit', finish)
 
 const typing = () => document.activeElement?.closest('input, textarea, select, button, a, summary')
